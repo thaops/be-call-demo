@@ -9,6 +9,10 @@ yarn-error.log*
 .env.local
 .env.*.local
 
+# APNs Keys (Apple Push Notification service)
+*.p8
+AuthKey_*.p8
+
 # IDE
 .vscode/
 .idea/

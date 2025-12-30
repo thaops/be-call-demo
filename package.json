@@ -8,14 +8,19 @@
     "dev": "nodemon src/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["backend", "call", "demo"],
+  "keywords": [
+    "backend",
+    "call",
+    "demo"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "express": "^4.18.2",
+    "apn": "^2.2.0",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
+    "express": "^4.18.2",
     "morgan": "^1.10.0"
   },
   "devDependencies": {

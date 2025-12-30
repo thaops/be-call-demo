@@ -9,10 +9,26 @@ Backend API demo cho ứng dụng VoIP Call với PushKit.
 npm install
 ```
 
-2. Tạo file `.env` từ `.env.example`:
+2. Tạo file `.env` và cấu hình APNs:
 ```bash
-cp .env.example .env
+# Tạo file .env
+touch .env
 ```
+
+Thêm các biến môi trường vào `.env`:
+```env
+PORT=3000
+NODE_ENV=development
+
+# APNs Configuration
+APNS_KEY_PATH=./AuthKey_XXXX.p8
+APNS_KEY_ID=YOUR_KEY_ID
+APNS_TEAM_ID=YOUR_TEAM_ID
+APNS_BUNDLE_ID=com.yourcompany.yourapp
+APNS_PRODUCTION=false
+```
+
+**Lưu ý:** Nếu chưa cấu hình APNs, hệ thống sẽ tự động chuyển sang chế độ mock (chỉ log, không gửi push thật).
 
 3. Chạy server:
 ```bash
@@ -125,11 +141,64 @@ be-call-demo/
 └── README.md
 ```
 
+## Cấu hình APNs (Apple Push Notification service)
+
+Để gửi VoIP push thật, cần cấu hình APNs:
+
+### Bước 1: Tạo APNs Key trên Apple Developer Portal
+
+1. Đăng nhập: https://developer.apple.com/account/resources/authkeys/list
+2. Click **+** để tạo key mới
+3. Đặt tên key (ví dụ: "VoIP Push Key")
+4. Chọn **Apple Push Notifications service (APNs)**
+5. Click **Continue** → **Register**
+6. Download file `.p8` (chỉ download được 1 lần!)
+7. Lưu file vào thư mục project (ví dụ: `AuthKey_XXXX.p8`)
+
+### Bước 2: Lấy Key ID và Team ID
+
+- **Key ID**: Hiển thị ngay sau khi tạo key (ví dụ: `ABC123XYZ`)
+- **Team ID**: Tìm trong https://developer.apple.com/account (góc trên bên phải)
+
+### Bước 3: Cấu hình trong `.env`
+
+```env
+# Đường dẫn đến file .p8 (tương đối hoặc tuyệt đối)
+APNS_KEY_PATH=./AuthKey_XXXX.p8
+
+# Key ID từ bước 2
+APNS_KEY_ID=ABC123XYZ
+
+# Team ID từ bước 2
+APNS_TEAM_ID=YOUR_TEAM_ID
+
+# Bundle ID của app iOS (phải khớp với Xcode project)
+APNS_BUNDLE_ID=com.yourcompany.yourapp
+
+# Môi trường: false = Sandbox, true = Production
+APNS_PRODUCTION=false
+```
+
+### Bước 4: Kiểm tra
+
+Khi server khởi động, nếu cấu hình đúng sẽ thấy:
+```
+✅ APNs Provider initialized
+   Bundle ID: com.yourcompany.yourapp
+   Environment: Sandbox
+```
+
+Nếu thiếu config sẽ thấy:
+```
+⚠️ APNs config missing. VoIP push will be mocked.
+```
+
 ## Lưu ý
 
 - **Không dùng Database**: Token được lưu trong RAM (Map), sẽ mất khi server restart
 - **Không validate phức tạp**: Chỉ kiểm tra các field bắt buộc
-- **VoIP Push**: Hiện tại chỉ mock, cần tích hợp APNs thật để gửi push
+- **VoIP Push**: Tự động dùng APNs thật nếu đã cấu hình, nếu không sẽ mock
+- **File .p8**: Phải được lưu an toàn, không commit lên Git (thêm vào `.gitignore`)
 
 ## Expose với ngrok (cho testing trên thiết bị thật)
 
@@ -163,4 +232,5 @@ ngrok http 3000
 - CORS
 - Morgan (logging)
 - Dotenv (environment variables)
+- **node-apn** (APNs client để gửi VoIP push)
 
